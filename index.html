@@ -6,16 +6,12 @@
   <title>Отвечай или пей — Новогодний Блиц</title>
   <style>
     :root {
-      --glass-bg: rgba(10, 16, 30, 0.42);
-      --glass-border: rgba(255, 215, 130, 0.34);
-      --frost-border: rgba(186, 230, 253, 0.25);
       --gold: #ffd56b;
       --red: #ff4757;
       --green: #00e676;
       --yellow: #ffea00;
-      --text: #f8fafc;
-      --muted: #e2e8f0;
-      --text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92);
+      --text: #ffffff;
+      --text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 18px rgba(0, 0, 0, 0.9), 0 0 32px rgba(0, 0, 0, 0.75);
     }
 
     * {
@@ -34,7 +30,7 @@
       overflow-x: hidden;
     }
 
-    /* Фоновое фото друзей за новогодним столом */
+    /* Фоновое видео: bg.mp4 (с постером photo1.jpg) */
     .bg-photo-layer {
       position: fixed;
       inset: 0;
@@ -45,28 +41,22 @@
       overflow: hidden;
     }
 
+    .bg-photo-layer video,
     .bg-photo-layer img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center;
-      filter: saturate(1.12) contrast(1.06) brightness(0.76);
-      transform: scale(1.02);
+      filter: contrast(1.04) saturate(1.08);
     }
 
-    /* Новогоднее свечение и виньетка */
-    .bg-glow-layer {
+    /* Минимальная прозрачная виньетка только по краям для читаемости */
+    .bg-vignette {
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100vh;
       pointer-events: none;
       z-index: 1;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(255, 71, 87, 0.16), transparent 45%),
-        radial-gradient(circle at 85% 20%, rgba(255, 213, 107, 0.18), transparent 45%),
-        radial-gradient(circle at 50% 100%, rgba(14, 165, 233, 0.14), transparent 55%),
-        linear-gradient(180deg, rgba(6, 10, 20, 0.35) 0%, rgba(6, 10, 20, 0.55) 100%);
+      background: radial-gradient(circle at center, rgba(0, 0, 0, 0.08) 40%, rgba(0, 0, 0, 0.48) 100%);
     }
 
     /* Canvas падающего снега */
@@ -79,7 +69,64 @@
       z-index: 2;
     }
 
-    /* Основной контейнер */
+    /* Новогодняя мигающая гирлянда сверху */
+    .garland {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 36px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 25;
+      overflow: hidden;
+    }
+
+    .garland::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: -2%;
+      width: 104%;
+      height: 2px;
+      background: rgba(20, 25, 30, 0.7);
+      border-radius: 50%;
+    }
+
+    .bulb {
+      position: relative;
+      top: 6px;
+      width: 11px;
+      height: 16px;
+      border-radius: 50% 50% 60% 60%;
+      animation: twinkle 1.8s infinite alternate ease-in-out;
+    }
+
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 3px;
+      width: 5px;
+      height: 5px;
+      background: #222;
+      border-radius: 2px;
+    }
+
+    .bulb.gold { background: #ffd56b; box-shadow: 0 0 12px #ffd56b, 0 0 24px #ffaa00; animation-delay: 0s; }
+    .bulb.red { background: #ff4757; box-shadow: 0 0 12px #ff4757, 0 0 24px #ff1e38; animation-delay: 0.45s; }
+    .bulb.green { background: #00e676; box-shadow: 0 0 12px #00e676, 0 0 24px #00c853; animation-delay: 0.9s; }
+    .bulb.blue { background: #38bdf8; box-shadow: 0 0 12px #38bdf8, 0 0 24px #0284c7; animation-delay: 1.35s; }
+    .bulb.pink { background: #f472b6; box-shadow: 0 0 12px #f472b6, 0 0 24px #db2777; animation-delay: 0.65s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.35; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1.12); }
+    }
+
+    /* Основной контейнер без рамок */
     .app {
       position: relative;
       z-index: 10;
@@ -87,13 +134,14 @@
       max-width: 1040px;
       min-height: 100vh;
       margin: 0 auto;
-      padding: 14px;
+      padding: 40px 18px 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 14px;
     }
 
-    /* Шапка */
+    /* Прозрачная шапка без рамки */
     header {
       position: relative;
       z-index: 15;
@@ -102,21 +150,15 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 16px;
-      border-radius: 20px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 0 0 1px var(--frost-border);
+      padding: 4px 6px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 800;
-      font-size: 1.08rem;
+      font-weight: 900;
+      font-size: 1.2rem;
       text-shadow: var(--text-shadow);
     }
 
@@ -130,86 +172,49 @@
 
     .header-actions {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
     .counter {
-      font-size: 0.9rem;
-      font-weight: 700;
+      font-size: 0.98rem;
+      font-weight: 800;
       color: var(--gold);
-      padding: 6px 12px;
-      border-radius: 12px;
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(255, 213, 107, 0.3);
       text-shadow: var(--text-shadow);
     }
 
     .icon-btn {
       position: relative;
       z-index: 20;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(0, 0, 0, 0.35);
       color: #fff;
-      border: 1px solid rgba(255, 213, 107, 0.4);
+      border: none;
       border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 0.86rem;
-      font-weight: 700;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
       cursor: pointer;
       text-shadow: var(--text-shadow);
       transition: transform 0.12s ease, background 0.15s ease;
     }
 
-    .icon-btn:hover {
-      background: rgba(255, 213, 107, 0.22);
-    }
+    .icon-btn:hover { background: rgba(255, 213, 107, 0.25); }
+    .icon-btn:active { transform: scale(0.95); }
 
-    .icon-btn:active {
-      transform: scale(0.96);
-    }
-
-    /* Крупное прозрачное стекло меню/вопросов */
-    .glass-panel {
+    /* Панель без рамок и фона — видео полностью открыто */
+    .open-panel {
       position: relative;
       z-index: 10;
       width: 100%;
-      min-height: calc(100vh - 96px);
-      border-radius: 28px;
-      padding: 24px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 2px solid transparent;
-      background-clip: padding-box;
-      box-shadow:
-        0 24px 70px rgba(0, 0, 0, 0.62),
-        0 0 0 1.5px rgba(255, 213, 107, 0.45),
-        inset 0 0 0 1px rgba(186, 230, 253, 0.25),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 18px;
+      gap: 16px;
+      padding: 10px 4px;
     }
 
-    .glass-panel::before {
-      content: "";
-      position: absolute;
-      inset: -2px;
-      border-radius: 30px;
-      pointer-events: none;
-      background: linear-gradient(135deg, rgba(255, 213, 107, 0.55), rgba(255, 71, 87, 0.35), rgba(125, 211, 252, 0.45));
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      padding: 2px;
-      opacity: 0.75;
-    }
-
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
     /* Стартовый экран */
     .start-screen {
@@ -223,108 +228,83 @@
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 20px;
     }
 
     .start-badge {
       display: inline-flex;
       align-self: center;
       gap: 8px;
-      padding: 7px 16px;
-      border-radius: 999px;
-      background: rgba(255, 71, 87, 0.28);
-      border: 1px solid rgba(255, 213, 107, 0.55);
       color: var(--gold);
-      font-weight: 800;
-      font-size: 0.9rem;
+      font-weight: 900;
+      font-size: 1rem;
+      letter-spacing: 0.6px;
       text-shadow: var(--text-shadow);
     }
 
     .start-title {
       margin: 0;
-      font-size: clamp(2.1rem, 5.5vw, 3.6rem);
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
       font-weight: 900;
-      line-height: 1.08;
+      line-height: 1.05;
       color: #fff;
-      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.95), 0 0 28px rgba(255, 213, 107, 0.35);
+      text-shadow: var(--text-shadow);
     }
 
     .start-sub {
       margin: 0;
-      font-size: clamp(1.02rem, 2.2vw, 1.25rem);
-      color: #f1f5f9;
-      line-height: 1.5;
+      font-size: clamp(1.08rem, 2.4vw, 1.35rem);
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.45;
       text-shadow: var(--text-shadow);
     }
 
     .rules-box {
       text-align: left;
-      padding: 18px 22px;
-      border-radius: 20px;
-      background: rgba(7, 12, 24, 0.56);
-      border: 1px solid rgba(255, 213, 107, 0.35);
-      font-size: clamp(0.96rem, 1.9vw, 1.12rem);
-      line-height: 1.65;
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      font-weight: 600;
+      line-height: 1.7;
       color: #fff;
       text-shadow: var(--text-shadow);
+      padding: 8px 14px;
+      margin: 0 auto;
     }
 
     /* Кнопки */
     .btn {
       position: relative;
       z-index: 15;
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      border: none;
       border-radius: 16px;
-      padding: 15px 20px;
+      padding: 14px 20px;
       font-size: 1.05rem;
       font-weight: 800;
       cursor: pointer;
-      color: #0b0f1a;
-      background: linear-gradient(135deg, #ffd56b, #ff4757);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
       transition: transform 0.12s ease, filter 0.15s ease;
     }
 
-    .btn:hover {
-      filter: brightness(1.06);
-    }
-
-    .btn:active {
-      transform: scale(0.97);
-    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn:active { transform: scale(0.96); }
 
     .btn-play-mega {
       width: 100%;
-      padding: 20px 24px;
-      font-size: clamp(1.3rem, 3vw, 1.7rem);
+      max-width: 420px;
+      align-self: center;
+      padding: 18px 28px;
+      font-size: clamp(1.35rem, 3vw, 1.8rem);
       letter-spacing: 0.8px;
-      color: #fff;
       background: linear-gradient(135deg, #e11d48 0%, #f59e0b 55%, #16a34a 100%);
-      text-shadow: var(--text-shadow);
-      border: 2px solid rgba(255, 213, 107, 0.75);
     }
 
-    .btn-secondary {
-      background: rgba(10, 16, 30, 0.68);
-      color: #fff;
-      border: 1px solid rgba(255, 213, 107, 0.4);
-      text-shadow: var(--text-shadow);
-    }
+    .btn-secondary { background: rgba(10, 16, 30, 0.55); }
+    .btn-gold { background: linear-gradient(135deg, #fde047, #f59e0b); color: #0b0f1a; text-shadow: none; }
+    .btn-green { background: linear-gradient(135deg, #22c55e, #0ea5e9); }
 
-    .btn-gold {
-      background: linear-gradient(135deg, #fde047, #f59e0b);
-      color: #0b0f1a;
-      text-shadow: none;
-    }
-
-    .btn-green {
-      background: linear-gradient(135deg, #22c55e, #0ea5e9);
-      color: #fff;
-      text-shadow: var(--text-shadow);
-    }
-
-    /* Верхняя строка внутри карточки вопроса */
+    /* Верхняя строка вопроса */
     .q-top {
       display: flex;
       flex-wrap: wrap;
@@ -334,75 +314,57 @@
     }
 
     .cat-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.95rem;
-      font-weight: 800;
-      background: rgba(0, 0, 0, 0.5);
-      border: 2px solid var(--gold);
+      font-size: 1.08rem;
+      font-weight: 900;
       color: var(--gold);
       text-shadow: var(--text-shadow);
     }
 
     .timer-badge {
-      font-size: 0.95rem;
-      font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 12px;
-      background: rgba(0, 0, 0, 0.5);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fff;
       text-shadow: var(--text-shadow);
     }
 
-    /* Центральная область вопроса и подсказки */
+    /* Центральная область вопроса */
     .q-center {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 18px;
-      padding: 8px 0;
+      gap: 16px;
+      padding: 12px 0;
     }
 
     .hint-box {
       width: 100%;
-      max-width: 440px;
-      height: 155px;
-      border-radius: 22px;
-      background: rgba(6, 11, 22, 0.52);
-      border: 1px solid rgba(255, 213, 107, 0.35);
+      max-width: 420px;
+      height: 140px;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.35);
+      filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.9));
     }
 
     .question-text {
       margin: 0;
-      max-width: 860px;
+      max-width: 880px;
       text-align: center;
-      font-size: clamp(1.45rem, 3.8vw, 2.55rem);
+      font-size: clamp(1.6rem, 4.2vw, 2.8rem);
       font-weight: 900;
-      line-height: 1.28;
+      line-height: 1.25;
       color: #ffffff;
-      text-shadow: 0 3px 18px rgba(0, 0, 0, 0.98), 0 0 24px rgba(0, 0, 0, 0.85);
+      text-shadow: var(--text-shadow);
     }
 
-    /* Таймер */
+    /* Таймер без рамки */
     .timer-wrap {
       width: 100%;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding: 14px 18px;
-      border-radius: 20px;
-      background: rgba(6, 11, 22, 0.56);
-      border: 1px solid rgba(255, 255, 255, 0.16);
     }
 
     .timer-top {
@@ -412,26 +374,27 @@
     }
 
     .timer-status {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #f1f5f9;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
       text-shadow: var(--text-shadow);
     }
 
     .timer-num {
-      font-size: clamp(2.3rem, 5vw, 3.4rem);
+      font-size: clamp(2.5rem, 5.5vw, 3.8rem);
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       color: var(--green);
-      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.95);
+      text-shadow: var(--text-shadow);
     }
 
     .progress-track {
       width: 100%;
-      height: 16px;
+      height: 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.45);
       overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
     }
 
     .progress-bar {
@@ -442,50 +405,48 @@
       transition: width 0.2s linear, background-color 0.25s ease;
     }
 
-    /* Блок ответа */
+    /* Блок ответа без тяжёлой рамки */
     .answer-box {
       width: 100%;
-      padding: 18px 22px;
-      border-radius: 20px;
+      padding: 12px 16px;
+      border-radius: 16px;
       text-align: center;
-      background: rgba(16, 185, 129, 0.26);
-      border: 2px solid var(--green);
-      box-shadow: 0 0 30px rgba(0, 230, 118, 0.28);
+      background: rgba(0, 0, 0, 0.42);
     }
 
     .answer-label {
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       font-weight: 900;
       letter-spacing: 1.2px;
       text-transform: uppercase;
-      color: #bbf7d0;
+      color: #86efac;
       text-shadow: var(--text-shadow);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .answer-value {
-      font-size: clamp(1.45rem, 3.5vw, 2.3rem);
+      font-size: clamp(1.6rem, 3.8vw, 2.5rem);
       font-weight: 900;
       color: #ffffff;
-      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.98);
+      text-shadow: var(--text-shadow);
     }
 
-    /* Панель управления */
+    /* Кнопки управления */
     .controls {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 10px;
     }
 
     .controls .next-btn {
       grid-column: 1 / -1;
-      padding: 18px 22px;
-      font-size: 1.22rem;
+      padding: 16px 22px;
+      font-size: 1.2rem;
     }
 
     .controls .reset-btn {
       grid-column: 1 / -1;
-      padding: 12px 16px;
+      padding: 11px 16px;
       font-size: 0.95rem;
     }
 
@@ -495,31 +456,32 @@
 
     @keyframes pulseRed {
       from { transform: scale(1); }
-      to { transform: scale(1.08); }
+      to { transform: scale(1.1); }
     }
 
     @media (max-width: 640px) {
-      .app { padding: 10px; }
-      .glass-panel {
-        min-height: calc(100vh - 116px);
-        padding: 16px;
-        border-radius: 22px;
-      }
-      .hint-box { height: 124px; }
+      .app { padding: 36px 12px 16px; }
+      .hint-box { height: 112px; }
     }
   </style>
 </head>
 <body>
-  <!-- Фон: фото компании друзей за новогодним столом -->
+  <!-- Фон: видео bg.mp4 (положи файл рядом с index.html в репозитории GitHub) -->
   <div class="bg-photo-layer">
-    <img
-      id="bgPhoto"
-      src="GEM_PHOTO_3C73DAE5-FB11-4692-9DF9-6BD654E9C4B7_L0_001_recent_photo_4A92395F-5A41-4A01-B7ED-5FAB379F3C5F.jpg"
-      alt="Друзья за новогодним столом"
-    />
+    <video autoplay loop muted playsinline poster="photo1.jpg">
+      <source src="bg.mp4" type="video/mp4" />
+    </video>
   </div>
-  <div class="bg-glow-layer"></div>
+  <div class="bg-vignette"></div>
   <canvas id="snowCanvas"></canvas>
+
+  <!-- Мигающая новогодняя гирлянда -->
+  <div class="garland" aria-hidden="true">
+    <span class="bulb gold"></span><span class="bulb red"></span><span class="bulb green"></span><span class="bulb blue"></span><span class="bulb pink"></span>
+    <span class="bulb gold"></span><span class="bulb red"></span><span class="bulb green"></span><span class="bulb blue"></span><span class="bulb pink"></span>
+    <span class="bulb gold"></span><span class="bulb red"></span><span class="bulb green"></span><span class="bulb blue"></span><span class="bulb pink"></span>
+    <span class="bulb gold"></span><span class="bulb red"></span><span class="bulb green"></span><span class="bulb blue"></span>
+  </div>
 
   <div class="app">
     <header>
@@ -529,14 +491,12 @@
       </div>
       <div class="header-actions">
         <span class="counter" id="counter">0 / 100</span>
-        <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
-        <button type="button" class="icon-btn" onclick="triggerPhotoUpload()">📷 Загрузить фото</button>
         <button type="button" class="icon-btn" id="soundBtn" onclick="toggleSound()">🔊 Звук</button>
       </div>
     </header>
 
     <!-- СТАРТОВЫЙ ЭКРАН -->
-    <section class="glass-panel start-screen" id="startScreen">
+    <section class="open-panel start-screen" id="startScreen">
       <div class="start-inner">
         <div class="start-badge">✨ НОВОГОДНИЙ БЛИЦ • 100 ВОПРОСОВ</div>
         <h1 class="start-title">Отвечай или пей</h1>
@@ -544,17 +504,17 @@
           История, Brawl Stars, Clash Royale, столицы и наука со случайным таймером от 10 до 30 секунд.
         </p>
         <div class="rules-box">
-          ❄️ <strong>Случайный таймер:</strong> от 10 до 30 секунд на каждый вопрос.<br />
-          🎄 <strong>Подсказки:</strong> уникальная новогодняя SVG-сцена к категории.<br />
-          🚨 <strong>Финал отсчёта:</strong> на последних 5 секундах включается тревожный сигнал.<br />
-          🍻 <strong>Правило стола:</strong> не успел или ошибся — пьёшь штраф!
+          ❄️ Случайный таймер от 10 до 30 секунд на каждый вопрос.<br />
+          🎄 Визуальная SVG-подсказка к каждой категории.<br />
+          🚨 На последних 5 секундах включается тревожный сигнал.<br />
+          🍻 Не успел или ошибся — пьёшь штраф!
         </div>
         <button type="button" class="btn btn-play-mega" onclick="startGame()">🎄 ИГРАТЬ</button>
       </div>
     </section>
 
     <!-- ИГРОВОЙ ЭКРАН -->
-    <section class="glass-panel hidden" id="gameScreen">
+    <section class="open-panel hidden" id="gameScreen">
       <div class="q-top">
         <span class="cat-pill" id="catPill">Категория</span>
         <span class="timer-badge" id="totalTimeBadge">Таймер: -- с</span>
@@ -590,9 +550,6 @@
   </div>
 
   <script>
-    // ============================================================
-    // 1. БАЗА ИЗ 100 ВОПРОСОВ
-    // ============================================================
     const QUESTIONS = [
       // История (20)
       { cat: "История", q: "В каком году распался СССР?", a: "1991" },
@@ -713,9 +670,7 @@
       "Разное": "#f472b6"
     };
 
-    // ============================================================
-    // 2. ПАДАЮЩИЙ СНЕГ (CANVAS)
-    // ============================================================
+    // Падающий снег
     (function initSnow() {
       const canvas = document.getElementById("snowCanvas");
       const ctx = canvas.getContext("2d");
@@ -727,11 +682,11 @@
       }
 
       function createFlakes() {
-        const count = Math.min(110, Math.floor((window.innerWidth * window.innerHeight) / 14000));
+        const count = Math.min(115, Math.floor((window.innerWidth * window.innerHeight) / 13500));
         flakes = Array.from({ length: count }, () => ({
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
-          r: 1.2 + Math.random() * 3.1,
+          r: 1.2 + Math.random() * 3.2,
           vy: 0.7 + Math.random() * 1.6,
           vx: -0.4 + Math.random() * 0.8,
           alpha: 0.35 + Math.random() * 0.65
@@ -750,10 +705,7 @@
         for (const f of flakes) {
           f.y += f.vy;
           f.x += f.vx + Math.sin(f.y * 0.015) * 0.25;
-          if (f.y > canvas.height) {
-            f.y = -8;
-            f.x = Math.random() * canvas.width;
-          }
+          if (f.y > canvas.height) { f.y = -8; f.x = Math.random() * canvas.width; }
           if (f.x > canvas.width) f.x = 0;
           if (f.x < 0) f.x = canvas.width;
           ctx.beginPath();
@@ -766,32 +718,7 @@
       loop();
     })();
 
-    // ============================================================
-    // 3. ЗАГРУЗКА СВОЕГО ФОНА ЧЕРЕЗ FILEREADER
-    // ============================================================
-    function triggerPhotoUpload() {
-      const input = document.getElementById("photoInput");
-      if (input) input.click();
-    }
-
-    function handlePhotoUpload(event) {
-      try {
-        const file = event.target.files && event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          const img = document.getElementById("bgPhoto");
-          if (img && e.target && e.target.result) {
-            img.src = e.target.result;
-          }
-        };
-        reader.readAsDataURL(file);
-      } catch (err) {}
-    }
-
-    // ============================================================
-    // 4. ЗВУКИ BRAWL STARS «СТОЛКНОВЕНИЕ» (WEB AUDIO API)
-    // ============================================================
+    // Звуки Web Audio API
     let deck = [];
     let currentIndex = -1;
     let totalTime = 20;
@@ -810,13 +737,9 @@
           if (!AC) return null;
           audioCtx = new AC();
         }
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
         return audioCtx;
-      } catch (e) {
-        return null;
-      }
+      } catch (e) { return null; }
     }
 
     function playTone(freq, duration, type = "sine", vol = 0.08) {
@@ -852,9 +775,6 @@
       setTimeout(() => playTone(783.99, 0.3, "triangle", 0.12), 180);
     }
 
-    // ============================================================
-    // 5. ИГРОВАЯ ЛОГИКА
-    // ============================================================
     function shuffle(arr) {
       const a = arr.slice();
       for (let i = a.length - 1; i > 0; i--) {
@@ -867,44 +787,44 @@
     function renderHintSVG(cat) {
       const c = CAT_COLORS[cat] || "#ffd56b";
       if (cat === "История") {
-        return `<svg viewBox="0 0 320 120" width="300" height="112">
-          <polygon points="160,12 52,40 268,40" fill="${c}" opacity="0.32" stroke="${c}" stroke-width="2.5"/>
-          <rect x="74" y="40" width="22" height="52" rx="4" fill="${c}" opacity="0.5"/>
-          <rect x="149" y="40" width="22" height="52" rx="4" fill="${c}" opacity="0.5"/>
-          <rect x="224" y="40" width="22" height="52" rx="4" fill="${c}" opacity="0.5"/>
-          <rect x="52" y="92" width="216" height="14" rx="4" fill="${c}" opacity="0.35" stroke="${c}" stroke-width="2"/>
+        return `<svg viewBox="0 0 320 120" width="280" height="105">
+          <polygon points="160,12 52,40 268,40" fill="${c}" opacity="0.45" stroke="${c}" stroke-width="3"/>
+          <rect x="74" y="40" width="22" height="52" rx="4" fill="${c}" opacity="0.75"/>
+          <rect x="149" y="40" width="22" height="52" rx="4" fill="${c}" opacity="0.75"/>
+          <rect x="224" y="40" width="22" height="52" rx="4" fill="${c}" opacity="0.75"/>
+          <rect x="52" y="92" width="216" height="14" rx="4" fill="${c}" opacity="0.55" stroke="${c}" stroke-width="2.5"/>
         </svg>`;
       }
       if (cat === "Brawl Stars") {
-        return `<svg viewBox="0 0 320 120" width="300" height="112">
+        return `<svg viewBox="0 0 320 120" width="280" height="105">
           <polygon points="160,10 180,44 220,50 190,78 197,112 160,94 123,112 130,78 100,50 140,44"
-            fill="${c}" opacity="0.32" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>
-          <circle cx="160" cy="62" r="15" fill="#0b0f1a" stroke="${c}" stroke-width="3"/>
+            fill="${c}" opacity="0.45" stroke="${c}" stroke-width="3.5" stroke-linejoin="round"/>
+          <circle cx="160" cy="62" r="15" fill="#0b0f1a" stroke="${c}" stroke-width="3.5"/>
           <circle cx="154" cy="59" r="3.5" fill="${c}"/>
           <circle cx="166" cy="59" r="3.5" fill="${c}"/>
         </svg>`;
       }
       if (cat === "Clash Royale") {
-        return `<svg viewBox="0 0 320 120" width="300" height="112">
+        return `<svg viewBox="0 0 320 120" width="280" height="105">
           <path d="M90 92 L74 42 L120 66 L160 20 L200 66 L246 42 L230 92 Z"
-            fill="${c}" opacity="0.32" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>
-          <rect x="90" y="92" width="140" height="14" rx="5" fill="${c}" opacity="0.65"/>
+            fill="${c}" opacity="0.45" stroke="${c}" stroke-width="3.5" stroke-linejoin="round"/>
+          <rect x="90" y="92" width="140" height="14" rx="5" fill="${c}" opacity="0.8"/>
           <circle cx="160" cy="20" r="7" fill="#ffd56b"/>
         </svg>`;
       }
       if (cat === "Столицы") {
-        return `<svg viewBox="0 0 320 120" width="300" height="112">
-          <circle cx="160" cy="60" r="44" fill="${c}" opacity="0.18" stroke="${c}" stroke-width="3"/>
-          <ellipse cx="160" cy="60" rx="20" ry="44" fill="none" stroke="${c}" stroke-width="2.2"/>
-          <line x1="116" y1="60" x2="204" y2="60" stroke="${c}" stroke-width="2.2"/>
-          <circle cx="178" cy="46" r="6.5" fill="#ff4757"/>
+        return `<svg viewBox="0 0 320 120" width="280" height="105">
+          <circle cx="160" cy="60" r="44" fill="${c}" opacity="0.25" stroke="${c}" stroke-width="3.5"/>
+          <ellipse cx="160" cy="60" rx="20" ry="44" fill="none" stroke="${c}" stroke-width="2.5"/>
+          <line x1="116" y1="60" x2="204" y2="60" stroke="${c}" stroke-width="2.5"/>
+          <circle cx="178" cy="46" r="7" fill="#ff4757"/>
         </svg>`;
       }
-      return `<svg viewBox="0 0 320 120" width="300" height="112">
-        <ellipse cx="160" cy="60" rx="68" ry="22" fill="none" stroke="${c}" stroke-width="2.5"/>
-        <ellipse cx="160" cy="60" rx="68" ry="22" transform="rotate(60 160 60)" fill="none" stroke="${c}" stroke-width="2.5"/>
-        <ellipse cx="160" cy="60" rx="68" ry="22" transform="rotate(120 160 60)" fill="none" stroke="${c}" stroke-width="2.5"/>
-        <circle cx="160" cy="60" r="10" fill="#ffd56b"/>
+      return `<svg viewBox="0 0 320 120" width="280" height="105">
+        <ellipse cx="160" cy="60" rx="68" ry="22" fill="none" stroke="${c}" stroke-width="3"/>
+        <ellipse cx="160" cy="60" rx="68" ry="22" transform="rotate(60 160 60)" fill="none" stroke="${c}" stroke-width="3"/>
+        <ellipse cx="160" cy="60" rx="68" ry="22" transform="rotate(120 160 60)" fill="none" stroke="${c}" stroke-width="3"/>
+        <circle cx="160" cy="60" r="11" fill="#ffd56b"/>
       </svg>`;
     }
 
@@ -998,7 +918,7 @@
       const color = CAT_COLORS[item.cat] || "#ffd56b";
 
       answered = false;
-      totalTime = Math.floor(Math.random() * 21) + 10; // 10..30 секунд
+      totalTime = Math.floor(Math.random() * 21) + 10;
       remaining = totalTime;
 
       document.getElementById("counter").textContent = (currentIndex + 1) + " / " + deck.length;
@@ -1007,7 +927,6 @@
       const pill = document.getElementById("catPill");
       pill.textContent = item.cat;
       pill.style.color = color;
-      pill.style.borderColor = color;
 
       const dot = document.getElementById("garlandDot");
       dot.style.background = color;
